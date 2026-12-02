@@ -7,7 +7,7 @@ const sessionSchema = new mongoose.Schema(
     refreshTokenHash: { type: String, required: true, select: false },
     revokedAt: { type: Date, default: null },
     revokedReason: { type: String, default: null },
-    expiresAt: { type: Date, required: true, index: true },
+    expiresAt: { type: Date, required: true },
     userAgent: { type: String, maxlength: 500, default: null },
     ipAddress: { type: String, maxlength: 100, default: null },
   },

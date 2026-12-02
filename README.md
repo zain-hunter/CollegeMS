@@ -1,22 +1,33 @@
 # CollegeMS
 
-College Management System with a Node/Express API and a responsive React/Vite
-frontend. The frontend includes role-specific demo portals, dashboards,
-searchable records, local sample-data editing, CSV export, and light/dark themes.
+College Management System with a Node/Express API and React/Vite frontend.
+The frontend authenticates against the backend and displays only live API data.
 
 ## Run locally
 
-```sh
-npm install
-npm run dev:frontend
-```
+Install dependencies with `npm install`. Configure `.env` from `.env.example`,
+start MongoDB, and run `npm run dev` for the backend. In another terminal run
+`npm run dev:frontend`.
 
-The frontend opens at `/login`. Choose a demo role to explore its portal. Use the
-profile menu to switch roles and the sidebar to navigate. Demo edits are stored
-in browser local storage; use a table's overflow menu to restore its starter data.
+The frontend opens at `/login`. The Vite development server proxies `/api` to
+`API_PROXY_TARGET` (default `http://localhost:5000`). Set
+`VITE_API_BASE_URL` when the API is hosted elsewhere. The backend's `CLIENT_URL`
+must allow the frontend origin when using a separate API origin.
 
-Run the API separately with `npm run dev`. Configure MongoDB and secrets in a
-local `.env` file using `.env.example` as a reference.
+## First administrator and user accounts
+
+There is no public signup page. Configure `.env` and start MongoDB, then run
+`npm run bootstrap:admin` once from a trusted interactive terminal. Ensure
+`MONGODB_URI`, `JWT_ACCESS_SECRET`, and `JWT_REFRESH_SECRET` are set in `.env`;
+the JWT secrets must each be at least 32 characters and kept private. The
+command prompts for the first administrator's name, email, and a hidden
+password; it refuses to run if an administrator already exists. The password
+must be at least 12 characters and contain lowercase, uppercase, numeric, and
+symbol characters.
+
+Start the app and sign in at `/login` with that administrator account. In the
+admin portal, open **User accounts** to create active accounts for students,
+teachers, and other roles. New users sign in through the same `/login` page.
 
 ## Verify
 
@@ -24,16 +35,35 @@ local `.env` file using `.env.example` as a reference.
 npm test
 npm run test:frontend
 npm run build
+npm run test:integration
 ```
 
-## Backend integration
+`npm run test:integration` requires a reachable MongoDB instance on
+`127.0.0.1:27017`. It creates a uniquely named temporary database and removes
+only that test database when finished.
 
-The current UI uses `src/services/mockApi.js`; it does not call the API yet.
-`src/services/apiClient.js` is the credentialed Axios client. The
-`VITE_API_BASE_URL` setting points to `/api/v1`; replace the mock service
-module-by-module only after each endpoint and response contract is agreed.
+## Backend API status
 
-The role picker and route checks are demo navigation only, not access control.
-Do not use the sample records for real student or employee data. Production
-authentication, authorization, refresh-token handling, and resource permissions
-must be enforced by the backend.
+Authentication, CSRF-protected refresh/logout, current-user profile, health, and
+admin user management use live backend endpoints. The backend also provides
+department, course, class-section, enrollment, and teacher-assignment APIs,
+teacher attendance marking and audited corrections, exam lifecycle and mark
+entry, student-only published results, finance APIs for fee structures,
+invoices, student payment claims, and accountant verification, plus
+staff-managed admission applications, employee profiles, leave requests, and
+role-scoped management analytics for institutional and department performance.
+Campus APIs cover library circulation, transport routes and seat assignments,
+inventory movements, private complaints, events, and audience-targeted
+announcements. The notifications API provides private in-app inboxes and
+role/department-targeted messages. The documents API accepts private PDF,
+JPEG/PNG, and DOCX uploads up to 10 MB per file, with authenticated downloads
+and role/department-scoped access. Configure `UPLOAD_DIR` as a private local
+directory outside the application directory; the default is
+`../collegems-private-uploads`.
+The audit API records authenticated write attempts without request bodies and
+provides administrator-only, filtered access to events retained for 90 days.
+The finance workflow records manual payment claims only; it does not process
+payments through a gateway. These new workflows are not yet exposed in the
+frontend; unsupported portal modules remain unavailable rather than displaying
+fabricated records. See [INTEGRATION-REPORT.md](./INTEGRATION-REPORT.md) for
+tested workflows, remaining API domains, and known limitations.

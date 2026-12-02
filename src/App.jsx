@@ -1,8 +1,9 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { GraduationCap, ShieldCheck, Sparkles } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
-import { getRole, isRoleAllowed, roles } from "./data/portalConfig.js";
+import { getRole, isRoleAllowed } from "./data/portalConfig.js";
+import { useAuth } from "./context/AuthContext.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import Topbar from "./components/Topbar.jsx";
 
@@ -15,12 +16,30 @@ function PageLoader() {
 
 function LoginPage() {
   const navigate = useNavigate();
-  const [roleId, setRoleId] = useState("principal");
+  const { user, loading, login } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const enterDemo = () => {
-    localStorage.setItem("collegems.demo.role", roleId);
-    navigate(`/portal/${roleId}/dashboard`);
-    toast.success(`Welcome to the ${getRole(roleId).label} demo`);
+  if (loading) return <PageLoader />;
+  if (user) return <Navigate to={`/portal/${user.role}/dashboard`} replace />;
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setSubmitting(true);
+    setErrorMessage("");
+    try {
+      const authenticatedUser = await login({ email, password });
+      navigate(`/portal/${authenticatedUser.role}/dashboard`, { replace: true });
+      toast.success("Signed in successfully");
+    } catch (error) {
+      setErrorMessage(
+        error.response?.data?.message || "Unable to sign in. Check your connection and try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -30,28 +49,42 @@ function LoginPage() {
       <section className="login-card">
         <div className="login-brand">
           <div className="brand-mark"><GraduationCap size={24} strokeWidth={2.2} /></div>
-          <div>
-            <strong>CollegeMS</strong>
-            <span>Campus, connected.</span>
-          </div>
+          <div><strong>CollegeMS</strong><span>Campus, connected.</span></div>
         </div>
-        <div className="login-eyebrow"><Sparkles size={14} /> YOUR CAMPUS WORKSPACE</div>
+        <div className="login-eyebrow"><Sparkles size={14} /> SECURE CAMPUS ACCESS</div>
         <h1>Welcome back</h1>
-        <p className="login-intro">Choose a demo role to explore the College Management System.</p>
-        <label className="field-label" htmlFor="demo-role">Enter the workspace as</label>
-        <div className="select-shell login-select-shell">
-          <select id="demo-role" value={roleId} onChange={(event) => setRoleId(event.target.value)}>
-            {roles.map((role) => <option value={role.id} key={role.id}>{role.label}</option>)}
-          </select>
-        </div>
-        <button className="button button-primary login-submit" onClick={enterDemo}>
-          Open demo workspace <span aria-hidden="true">→</span>
-        </button>
+        <p className="login-intro">Sign in with your CollegeMS account to continue.</p>
+        <form className="login-form" onSubmit={handleSubmit}>
+          <label className="form-field">
+            <span>Email address</span>
+            <input
+              type="email"
+              autoComplete="username"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </label>
+          <label className="form-field">
+            <span>Password</span>
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+          </label>
+          {errorMessage && <p className="field-error" role="alert">{errorMessage}</p>}
+          <button className="button button-primary login-submit" disabled={submitting}>
+            {submitting ? "Signing in…" : "Sign in"} <span aria-hidden="true">→</span>
+          </button>
+        </form>
         <div className="login-notice">
           <ShieldCheck size={17} />
-          <p><strong>Demo mode</strong><br />No password or real account is used. Connect the backend auth API before production.</p>
+          <p><strong>Secure authentication</strong><br />Your access is determined by your account permissions.</p>
         </div>
-        <div className="login-footer">College Management System <span>·</span> Demo environment</div>
+        <div className="login-footer">College Management System <span>·</span> Connected API</div>
       </section>
       <Toaster position="top-right" toastOptions={{ duration: 2800 }} />
     </main>
@@ -59,47 +92,50 @@ function LoginPage() {
 }
 
 function PortalRoute() {
-  const { role: roleId, moduleId: requestedModule } = useParams();
+  const { role: routeRole, moduleId: requestedModule } = useParams();
   const navigate = useNavigate();
+  const { user, loading, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const role = getRole(roleId);
 
-  const moduleId = useMemo(() => {
-    if (!role) return "dashboard";
-    return isRoleAllowed(roleId, requestedModule) ? requestedModule : "dashboard";
-  }, [role, roleId, requestedModule]);
+  if (loading) return <PageLoader />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (routeRole !== user.role) {
+    return <Navigate to={`/portal/${user.role}/dashboard`} replace />;
+  }
+
+  const role = getRole(user.role);
+  const moduleId = role && isRoleAllowed(user.role, requestedModule)
+    ? requestedModule
+    : "dashboard";
 
   if (!role) return <Navigate to="/login" replace />;
-  if (moduleId !== requestedModule) return <Navigate to={`/portal/${roleId}/dashboard`} replace />;
+  if (moduleId !== requestedModule) return <Navigate to={`/portal/${user.role}/dashboard`} replace />;
 
   const navigateTo = (nextModule) => {
-    navigate(`/portal/${roleId}/${nextModule}`);
+    navigate(`/portal/${user.role}/${nextModule}`);
     setMobileOpen(false);
     setSearchValue("");
     setNotificationOpen(false);
     setProfileOpen(false);
   };
 
-  const switchRole = (nextRole) => {
-    localStorage.setItem("collegems.demo.role", nextRole);
-    navigate(`/portal/${nextRole}/dashboard`);
-    setProfileOpen(false);
-    setMobileOpen(false);
-  };
-
-  const logout = () => {
-    localStorage.removeItem("collegems.demo.role");
-    navigate("/login");
-    toast.success("You’ve left the demo workspace");
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+      toast.success("Signed out successfully");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Sign out failed. Please retry.");
+    }
   };
 
   return (
     <div className="app-shell">
       <Sidebar
-        roleId={roleId}
+        roleId={user.role}
         activeModule={moduleId}
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
@@ -108,7 +144,8 @@ function PortalRoute() {
       <div className="app-main">
         <Topbar
           role={role}
-          roleId={roleId}
+          user={user}
+          roleId={user.role}
           activeModule={moduleId}
           searchValue={searchValue}
           onSearchChange={setSearchValue}
@@ -118,18 +155,17 @@ function PortalRoute() {
           setProfileOpen={setProfileOpen}
           onOpenMenu={() => setMobileOpen(true)}
           onNavigate={navigateTo}
-          onSwitchRole={switchRole}
-          onLogout={logout}
+          onLogout={handleLogout}
         />
-        <main className="page-content" key={`${roleId}-${moduleId}`}>
+        <main className="page-content" key={`${user.role}-${moduleId}`}>
           <Suspense fallback={<PageLoader />}>
             {moduleId === "dashboard"
-              ? <Dashboard roleId={roleId} onNavigate={navigateTo} />
-              : <ModulePage roleId={roleId} moduleId={moduleId} />}
+              ? <Dashboard user={user} />
+              : <ModulePage roleId={user.role} moduleId={moduleId} />}
           </Suspense>
           <footer className="page-footer">
             <span>© {new Date().getFullYear()} CollegeMS · Campus, connected.</span>
-            <span><span className="demo-dot" /> Demo data · Not connected to a live institution</span>
+            <span><span className="demo-dot" /> Authenticated API session</span>
           </footer>
         </main>
       </div>

@@ -8,9 +8,11 @@
     "dev": "node --watch src/server.js",
     "dev:frontend": "vite",
     "start": "node src/server.js",
+    "bootstrap:admin": "node src/scripts/bootstrapAdmin.js",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test MONGODB_URI=mongodb://127.0.0.1:27017/collegems_test JWT_ACCESS_SECRET=test-access-secret-at-least-32-characters JWT_REFRESH_SECRET=test-refresh-secret-at-least-32-characters jest --runInBand --testPathIgnorePatterns=src/services/mockApi.test.js",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test MONGODB_URI=mongodb://127.0.0.1:27017/collegems_test JWT_ACCESS_SECRET=test-access-secret-at-least-32-characters JWT_REFRESH_SECRET=test-refresh-secret-at-least-32-characters jest --runInBand --testPathIgnorePatterns=src/services/",
+    "test:integration": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test RUN_DB_INTEGRATION=true MONGODB_URI=mongodb://127.0.0.1:27017/collegems_test JWT_ACCESS_SECRET=test-access-secret-at-least-32-characters JWT_REFRESH_SECRET=test-refresh-secret-at-least-32-characters jest --runInBand src/tests/integration.test.js",
     "test:frontend": "vitest run"
   },
   "repository": {
@@ -42,6 +44,7 @@
     "lucide-react": "^0.468.0",
     "mongoose": "^9.13.1",
     "morgan": "^1.12.1",
+    "multer": "^2.5.0",
     "pino": "^10.4.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -51,14 +54,15 @@
     "recharts": "^2.15.3",
     "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1",
+    "yauzl": "^3.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.21",
     "cross-env": "^10.1.0",
-    "jsdom": "^26.1.0",
     "jest": "^30.5.2",
+    "jsdom": "^26.1.0",
     "postcss": "^8.5.6",
     "supertest": "^7.3.2",
     "tailwindcss": "^3.4.17",

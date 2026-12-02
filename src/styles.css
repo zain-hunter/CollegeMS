@@ -300,7 +300,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .module-loading, .module-error { min-height: 280px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--text-muted); font-size: 11px; }
 .module-loading svg { color: var(--accent); }
 .loader-ring { width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
-.module-error { color: #c34a4a; }.module-error > div { display: flex; flex-direction: column; gap: 5px; }.module-error span { color: var(--text-muted); }
+.module-error { color: #c34a4a; }.module-error > div { display: flex; flex-direction: column; gap: 5px; }.module-error span { color: var(--text-muted); }.module-error a { color: var(--accent); }
+.profile-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin: 20px 0 0; }
+.profile-details > div { padding: 10px 0; border-top: 1px solid var(--line); }
+.profile-details dt { color: var(--text-muted); font-size: 9px; }
+.profile-details dd { margin: 5px 0 0; color: var(--text-strong); font-size: 11px; font-weight: 600; }
+.user-create-card { margin-bottom: 16px; padding: 17px; }
+.user-create-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 16px; }
+.user-create-form .field-error { grid-column: 1 / -1; margin: 0; font-size: 10px; }
+.user-create-actions { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.user-create-help { margin: 0; color: var(--text-muted); font-size: 9px; line-height: 1.5; }
 .chart-placeholder { width: 100%; height: 100%; display: grid; place-items: center; color: var(--text-faint); font-size: 9px; }
 
 .modal-backdrop { position: fixed; z-index: 70; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(13, 26, 46, .52); backdrop-filter: blur(3px); animation: fade-in .14s ease; }
@@ -345,6 +354,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .login-eyebrow svg { color: #3c78e4; }
 .login-card h1 { margin: 9px 0 7px; color: #192b45; font-size: 25px; font-weight: 750; letter-spacing: -.85px; }
 .login-intro { margin: 0 0 25px; color: #78879b; font-size: 11px; line-height: 1.6; }
+.login-form { display: flex; flex-direction: column; gap: 13px; }
+.login-form .form-field { gap: 6px; }
+.login-form .form-field > span:first-child { color: #33445d; font-size: 10px; }
+.login-form .form-field input { height: 39px; color: #263a56; background: #fff; font-size: 11px; }
+.login-form .field-error { margin: 0; font-size: 10px; }
+.login-form .login-submit { margin-top: 1px; }
+.login-submit:disabled { opacity: .65; cursor: wait; }
 .field-label { display: block; margin-bottom: 7px; color: #33445d; font-size: 9.5px; font-weight: 650; }
 .login-select-shell select { width: 100%; height: 39px; padding-left: 10px; border: 1px solid #dfe5ee; border-radius: 7px; color: #263a56; background: #fff; font-size: 10px; }
 .login-submit { width: 100%; min-height: 39px; justify-content: space-between; margin-top: 12px; padding: 0 12px; font-size: 10.5px; }

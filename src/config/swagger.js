@@ -17,6 +17,20 @@ export const swaggerSpec = swaggerJsdoc({
           bearerFormat: 'JWT',
         },
       },
+      parameters: {
+        Page: {
+          name: 'page',
+          in: 'query',
+          required: false,
+          schema: { type: 'integer', minimum: 1, default: 1 },
+        },
+        Limit: {
+          name: 'limit',
+          in: 'query',
+          required: false,
+          schema: { type: 'integer', minimum: 1, maximum: 100, default: 20 },
+        },
+      },
       schemas: {
         Success: {
           type: 'object',
@@ -37,5 +51,5 @@ export const swaggerSpec = swaggerJsdoc({
       },
     },
   },
-  apis: ['./src/routes/*.js'],
+  apis: ['./src/**/*.routes.js'],
 });

@@ -2,23 +2,24 @@ import { useEffect, useRef, useState } from "react";
 import {
   Bell, ChevronDown, Command, LogOut, Menu, Moon, Search, Settings2, Sun, UserRound,
 } from "lucide-react";
-import { getNavItems, roles } from "../data/portalConfig.js";
+import { getNavItems } from "../data/portalConfig.js";
 
 export default function Topbar({
   role, roleId, activeModule, searchValue, onSearchChange, notificationOpen,
   setNotificationOpen, profileOpen, setProfileOpen, onOpenMenu, onNavigate,
-  onSwitchRole, onLogout,
+  user, onLogout,
 }) {
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("collegems.demo.theme") === "dark");
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("collegems.theme") === "dark");
   const [searchFocused, setSearchFocused] = useState(false);
   const notificationRef = useRef(null);
   const profileRef = useRef(null);
   const searchInputRef = useRef(null);
-  const notifications = [
-    { title: "Fall examination timetable published", time: "12 min ago", tone: "violet" },
-    { title: "New application needs review", time: "34 min ago", tone: "blue" },
-    { title: "Payment receipt verified", time: "1 hour ago", tone: "green" },
-  ];
+  const initials = user?.name
+    ?.split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("") || role.initials;
   const matchingItems = searchValue.trim()
     ? getNavItems(roleId).filter((entry) => entry.label.toLowerCase().includes(searchValue.trim().toLowerCase()))
     : [];
@@ -28,7 +29,7 @@ export default function Topbar({
 
   useEffect(() => {
     document.documentElement.dataset.theme = darkMode ? "dark" : "light";
-    localStorage.setItem("collegems.demo.theme", darkMode ? "dark" : "light");
+    localStorage.setItem("collegems.theme", darkMode ? "dark" : "light");
   }, [darkMode]);
 
   useEffect(() => {
@@ -116,18 +117,12 @@ export default function Topbar({
             aria-expanded={notificationOpen}
             onClick={() => { setNotificationOpen((value) => !value); setProfileOpen(false); }}
           >
-            <Bell size={18} /><span className="notification-indicator" />
+            <Bell size={18} />
           </button>
           {notificationOpen && (
             <div className="floating-panel notification-panel">
-              <div className="panel-heading"><div><strong>Notifications</strong><span>3 unread updates</span></div><button onClick={() => setNotificationOpen(false)}>Close</button></div>
-              {notifications.map((notice) => (
-                <div className="notification-item" key={notice.title}>
-                  <span className={`notification-dot ${notice.tone}`} />
-                  <div><strong>{notice.title}</strong><span>{notice.time}</span></div>
-                </div>
-              ))}
-              <button className="panel-footer-action" onClick={() => { onNavigate(roleId === "student" || roleId === "teacher" ? "notifications" : "announcements"); setNotificationOpen(false); }}>View updates →</button>
+              <div className="panel-heading"><div><strong>Notifications</strong><span>Live notifications unavailable</span></div><button onClick={() => setNotificationOpen(false)}>Close</button></div>
+              <div className="notification-item"><div><strong>Notifications API is not available</strong><span>This backend does not expose a notifications endpoint yet.</span></div></div>
             </div>
           )}
         </div>
@@ -139,27 +134,16 @@ export default function Topbar({
             aria-expanded={profileOpen}
             onClick={() => { setProfileOpen((value) => !value); setNotificationOpen(false); }}
           >
-            <span className="profile-avatar">{role.initials}</span>
-            <span className="profile-trigger-copy"><strong>{role.label}</strong><span>Demo account</span></span>
+            <span className="profile-avatar">{initials}</span>
+            <span className="profile-trigger-copy"><strong>{user.name}</strong><span>{role.label}</span></span>
             <ChevronDown size={15} />
           </button>
           {profileOpen && (
             <div className="floating-panel profile-panel">
-              <div className="profile-menu-heading"><span className="profile-avatar">{role.initials}</span><div><strong>{role.label}</strong><span>Demo workspace</span></div></div>
-              <div className="profile-menu-section">
-                <span>SWITCH DEMO ROLE</span>
-                <div className="role-switch-list">
-                  {roles.map((item) => (
-                    <button key={item.id} className={roleId === item.id ? "is-current" : ""} onClick={() => onSwitchRole(item.id)}>
-                      <span className="role-mini-avatar">{item.initials}</span><span>{item.label}</span>
-                      {roleId === item.id && <span className="role-current-mark">Current</span>}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <div className="profile-menu-heading"><span className="profile-avatar">{initials}</span><div><strong>{user.name}</strong><span>{user.email}</span></div></div>
               <button className="profile-menu-item" onClick={() => onNavigate("profile")}><UserRound size={16} /> My profile</button>
               {roleId === "admin" && <button className="profile-menu-item" onClick={() => onNavigate("system-settings")}><Settings2 size={16} /> Workspace settings</button>}
-              <button className="profile-menu-item logout-item" onClick={onLogout}><LogOut size={16} /> Leave demo workspace</button>
+              <button className="profile-menu-item logout-item" onClick={onLogout}><LogOut size={16} /> Sign out</button>
             </div>
           )}
         </div>

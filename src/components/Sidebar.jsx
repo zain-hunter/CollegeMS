@@ -37,7 +37,7 @@ export default function Sidebar({ roleId, activeModule, open, onClose, onNavigat
         </div>
         <div className="workspace-switcher">
           <div className="workspace-avatar">{role.initials}</div>
-          <div className="workspace-copy"><strong>{role.portal}</strong><span>Northfield College</span></div>
+          <div className="workspace-copy"><strong>{role.portal}</strong><span>Authenticated account</span></div>
           <span className="workspace-caret">⌄</span>
         </div>
         <nav className="sidebar-nav">
@@ -54,7 +54,6 @@ export default function Sidebar({ roleId, activeModule, open, onClose, onNavigat
                 >
                   <NavIcon name={entry.icon} />
                   <span>{entry.label}</span>
-                  {entry.id === "approvals" && roleId !== "student" && <span className="nav-count">4</span>}
                 </button>
               ))}
             </section>
@@ -66,7 +65,7 @@ export default function Sidebar({ roleId, activeModule, open, onClose, onNavigat
             <div><strong>Need a hand?</strong><span>Visit the help center</span></div>
             <span className="help-arrow">↗</span>
           </button>
-          <div className="sidebar-version"><span className="demo-dot" /> Demo workspace <span className="version-number">v0.1</span></div>
+          <div className="sidebar-version"><span className="demo-dot" /> Backend session <span className="version-number">v1</span></div>
         </div>
       </aside>
     </>

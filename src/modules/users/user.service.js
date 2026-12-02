@@ -17,6 +17,22 @@ export async function createUser(input) {
   return user;
 }
 
+export async function createInitialAdmin(input) {
+  if (await User.exists({ role: 'admin' })) {
+    throw new AppError('An administrator already exists; initial setup is disabled', 409);
+  }
+  if (await User.exists({ email: input.email })) {
+    throw new AppError('A user with this email already exists', 409);
+  }
+
+  return createUser({
+    ...input,
+    role: 'admin',
+    permissions: ['users:create', 'users:update'],
+    status: 'active',
+  });
+}
+
 export async function listUsers({ page = 1, limit = 20, role, status, department }) {
   const filter = {};
   if (role) filter.role = role;

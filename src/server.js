@@ -3,6 +3,7 @@ import { env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { app } from './app.js';
 import { logger } from './utils/logger.js';
+import { flushAuditEvents } from './modules/audit/audit.middleware.js';
 
 const server = http.createServer(app);
 server.requestTimeout = 30000;
@@ -18,6 +19,7 @@ async function start() {
 async function shutdown(signal) {
   logger.info({ signal }, 'Shutdown initiated');
   server.close(async () => {
+    await flushAuditEvents();
     await disconnectDatabase();
     process.exit(0);
   });
